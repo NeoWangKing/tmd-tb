@@ -53,10 +53,11 @@ int main(int argc, char **argv)
     if (argc <= 0) {
         if (strap_find_anchor(&strap, &anchor)) { strap_free(&strap); return 1; }
     } else {
+        const char *text = args_shift(&argc, &argv);
         char *end = NULL;
         errno = 0;
-        anchor = (size_t)(strtol(args_shift(&argc, &argv), &end, 10));
-        if (errno || end == argv[3] || *end != '\0' || anchor < 1 || (size_t)anchor + 1 >= sample_count) {
+        anchor = (size_t)strtol(text, &end, 10);
+        if (errno || end == text || *end != '\0' || anchor < 1 || anchor + 1 >= sample_count) {
             fprintf(stderr, "[ERROR] the anchor located at %zu (number between 1..%zu is required)\n", anchor, sample_count - 2);
             strap_free(&strap);
             return 1;
@@ -65,12 +66,10 @@ int main(int argc, char **argv)
 
     StrapBands before;
     strap_init(&before);
-
-    for (size_t b = 0; b < band_count; ++b) {
-        for (size_t i = 0; i < sample_count; ++i) {
-            before.bands[b].values[i] = strap.bands[b].values[i];
-        }
-            before.bands[b].count = strap.bands[b].count;
+    if (strap_copy(&before, &strap)) {
+        strap_free(&before);
+        strap_free(&strap);
+        return 1;
     }
 
     if (strap_reconnect(&strap, anchor)) {
@@ -85,8 +84,8 @@ int main(int argc, char **argv)
     size_t moved = 0;
     for (size_t b = 0; b < band_count; ++b)
         for (size_t i = 0; i < sample_count; ++i)
-            if (before[b * sample_count + i] != strap.bands[b].values[i]) ++moved;
-    free(before);
+            if (before.bands[b].values[i] != strap.bands[b].values[i]) ++moved;
+    strap_free(&before);
 
     char header[256];
     snprintf(header, sizeof header,

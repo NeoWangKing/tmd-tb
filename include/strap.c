@@ -94,7 +94,6 @@ int band_copy(Band *dst, Band *src)
     if (!src) return 1;
     if (band_reserve(dst, src->count)) return 1;
     dst->count = src->count;
-    dst->capacity = src->capacity;
     for(size_t i=0; i<dst->count; i++) {
         dst->keys[i] = src->keys[i];
         dst->values[i] = src->values[i];
@@ -156,14 +155,22 @@ Band *strap_new_band(StrapBands *s)
 
 int strap_copy(StrapBands *dst, StrapBands *src)
 {
-    if (!src) return NULL;
-    if (strap_reserve(dst, src->count)) return NULL;
-    dst->count = src->count;
-    dst->capacity = src->capacity;
-    for(size_t i=0; i<dst->count; i++) {
-        band_copy(dst->bands[i], src->bands[i]);
+    if (!dst || !src) {
+        fprintf(stderr, "[ERROR] strap_copy: null pointer\n");
+        return 1;
     }
-
+    if (strap_reserve(dst, src->count)) return 1;
+    // 新扩出来的条目还没初始化，先 band_init 再用
+    while (dst->count < src->count) {
+        band_init(&dst->bands[dst->count]);
+        ++dst->count;
+    }
+    for (size_t i = 0; i < src->count; ++i) {
+        if (band_copy(&dst->bands[i], &src->bands[i])) {
+            fprintf(stderr, "[ERROR] strap_copy: cannot copy band %zu\n", i);
+            return 1;
+        }
+    }
     return 0;
 }
 

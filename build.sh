@@ -83,7 +83,7 @@ build_run tnn_gw_fit  -DNNN_MODEL=1 -DPARAM_SET=2 -DPATH_MODE=1
 # VASP 原始输出里每个 k 点按能量排序，交叉处两条带会互换身份。这里用 strap 的最小
 # 曲率拼接把它们接回物理能带，输出同格式的列式表（gnuplot/TB-reconnected 下的脚本
 # 读 PBE 那一份）。锚点由 strap_find_anchor 自动选，要换就传第 3 个参数（0 基，1..nk-2）。
-"$CC" $CFLAGS -o bin/main_reconnect_pbe src/main_reconnect_pbe.c $LIBSRC -lm
+"$CC" $CFLAGS -o bin/main_reconnect_pbe tools/main_reconnect_pbe.c $LIBSRC -lm
 ./bin/main_reconnect_pbe MoS2-pbe.txt     MoS2-pbe-reconnected.txt
 ./bin/main_reconnect_pbe MoS2-pbe-ncl.txt MoS2-pbe-ncl-reconnected.txt
 
