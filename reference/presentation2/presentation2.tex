@@ -45,36 +45,37 @@
 \begin{frame}{目录}
   \vspace{3mm}
   \begin{enumerate}
-    \item 课题背景
-    \item 我做的工作
-    \item 遇到的问题
+    \item 课题背景与任务
+    \item 完成情况
+    \item 三项工作
+    \item 问题与不足
     \item 收获与体会
-    \item 不足与后续
   \end{enumerate}
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{课题背景}
-  \begin{itemize}
-    \item 单层 MoS$_2$：二维半导体，激子束缚能 $0.2\sim1$~eV
-    \item 光学响应由激子主导
-    \item 单粒子能带需 GW 修正
-    \item 电子-空穴相互作用：BSE
-    \item 课题组路线：紧束缚模型 + Keldysh 势 + BSE
-  \end{itemize}
-\end{frame}
-
-%---------------------------------------------------------------------
-\begin{frame}{我的任务}
-  \begin{center}
-    \large 在过渡金属硫化物三能带紧束缚模型中引入激子效应
-  \end{center}
-  \vspace{4mm}
-  \begin{enumerate}
-    \item 19 个参数拟合到 GW 能带（模型结构不动）
-    \item 实现 BSE 核，即论文式 (6)
-    \item 解式 (5) 得激子能级，与 VASP 的 BSE 对照
-  \end{enumerate}
+\begin{frame}{课题背景与任务}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item 单层 MoS$_2$：二维半导体，激子束缚能 $0.2\sim1$~eV
+        \item 光学响应由激子主导
+        \item 单粒子能带需 GW 修正
+        \item 电子-空穴相互作用：BSE
+        \item 课题组路线：紧束缚模型 + Keldysh 势 + BSE
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{我的任务}
+        \small 在过渡金属硫化物三能带紧束缚模型中引入激子效应
+      \end{block}
+      \begin{enumerate}
+        \item 19 个参数拟合到 GW 能带
+        \item 实现 BSE 核（论文式 6）
+        \item 解式 (5) 得激子能级，与 VASP 的 BSE 对照
+      \end{enumerate}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %---------------------------------------------------------------------
@@ -89,9 +90,10 @@
     3 & 解本征方程得激子能级 & 未开始\\
     \bottomrule
   \end{tabular}
-  \vspace{5mm}
+  \vspace{4mm}
   \begin{itemize}
-    \item 目标 1 与 2 的代码全部自己写，不依赖 LAPACK / numpy
+    \item 代码全部自己写，不依赖 LAPACK / numpy
+    \item 目标 1 拟合 RMS $0.0334$~eV；目标 2 见后
   \end{itemize}
 \end{frame}
 
@@ -162,51 +164,53 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{遇到的问题}
-  \begin{enumerate}
-    \item 单位换算
-      \begin{itemize}
-        \item 网格间距写成 $2\pi/(aN_k)$，实际是 $|\mathbf b_1|/N_k$，差 15\%
-      \end{itemize}
-    \item 内积用错带号
-      \begin{itemize}
-        \item 厄米误差 66 meV
-      \end{itemize}
-    \item 相位定不下来
-      \begin{itemize}
-        \item $\sum_\alpha C \approx 0$ 时辐角无意义，改用平行移动
-      \end{itemize}
-  \end{enumerate}
+\begin{frame}{问题与不足}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{遇到的问题}
+        \begin{enumerate}
+          \item 网格间距写成 $2\pi/(aN_k)$，实际是 $|\mathbf b_1|/N_k$，差 15\%
+          \item 内积用错带号，厄米误差 66 meV
+          \item $\sum_\alpha C \approx 0$ 时相位定不下来
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{还没做完}
+        \begin{itemize}
+          \item 相位固定退化、导带配对
+          \item 解式 (5)，与 VASP 的 BSE 能级对照
+          \item 算振子强度与 $\mathrm{Re}\,\sigma(\omega)$
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{收获}
-  \begin{itemize}
-    \item C 语言：复数矩阵、指针、内存
-    \item 自检：厄米、归一化、正交、$N_k$ 收敛
-    \item 读论文：能看懂方法部分和公式
-    \item 工具：git、Makefile、交接文档
-  \end{itemize}
-\end{frame}
-
-%---------------------------------------------------------------------
-\begin{frame}{体会}
-  \begin{itemize}
-    \item 组会：一开始听不懂，几次之后能跟上
-    \item 算出一个数，和确认这个数是对的，花的时间差不多
-    \item 卡住时先把问题写成可检验的形式
-    \item 误差要记下来：13 meV、4.1 meV、15\%
-  \end{itemize}
-\end{frame}
-
-%---------------------------------------------------------------------
-\begin{frame}{不足与后续}
-  \begin{itemize}
-    \item 相位固定退化、导带配对
-    \item 解式 (5)，与 VASP 的 BSE 能级对照
-    \item 算振子强度与 $\mathrm{Re}\,\sigma(\omega)$
-    \item 之后：加 $p$ 轨道、自旋混合、异质结
-  \end{itemize}
+\begin{frame}{收获与体会}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{收获}
+        \begin{itemize}
+          \item C 语言：复数矩阵、指针、内存
+          \item 自检：厄米、归一化、正交、$N_k$ 收敛
+          \item 读论文：能看懂方法部分和公式
+          \item 工具：git、Makefile、交接文档
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{体会}
+        \begin{itemize}
+          \item 组会一开始听不懂，后来能跟上
+          \item 算出一个数和确认它是对的，时间差不多
+          \item 卡住时先把问题写成可检验的形式
+          \item 误差要记下来：13 meV、4.1 meV、15\%
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %---------------------------------------------------------------------
