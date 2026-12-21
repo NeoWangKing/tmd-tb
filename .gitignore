@@ -16,3 +16,4 @@ reference/
 !reference/*.png
 !reference/*.jpg
 !reference/presentation1/*.pdf
+!reference/presentation2/*.pdf

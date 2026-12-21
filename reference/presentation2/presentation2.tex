@@ -1,0 +1,316 @@
+% 近代物理实验与物理学综合实践 期末答辩
+% 编译：cd presentation2 && xelatex presentation2.tex（跑两遍）
+\documentclass[aspectratio=169,11pt]{ctexbeamer}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\graphicspath{
+  {../../img/TB/}
+  {../../img/GW/}
+  {../../doc/fig/}
+  {../presentation1/}
+}
+
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{itemize items}[triangle]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\kk}{\mathbf{k}}
+\newcommand{\kq}{\mathbf{k}'}
+
+\definecolor{accent}{HTML}{2E6F9E}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{structure}{fg=accent}
+
+\title{为 TMD 材料的三能带紧束缚模型引入电子-空穴对}
+\subtitle{近代物理实验与物理学综合实践 \quad 期末答辩}
+\author{Neo Wang \quad 指导老师：郭宏礼}
+\date{2026 年 12 月}
+
+\begin{document}
+
+%---------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{一句话说明我做了什么}
+  \centering
+  \vspace{4mm}
+  \begin{minipage}{0.86\textwidth}
+    \large
+    在课题组里，我从零写了一套 C 程序，\\
+    把 MoS$_2$ 的三能带紧束缚模型重新拟合到 GW 能带，\\
+    并开始实现计算激子所需的电子-空穴相互作用核。
+  \end{minipage}
+
+  \vspace{7mm}
+  \begin{columns}[T]
+    \begin{column}{0.30\textwidth}
+      \centering
+      {\color{accent}\Large 目标 1}\\[2mm]
+      \small 参数拟合\\ 已完成
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \centering
+      {\color{accent}\Large 目标 2}\\[2mm]
+      \small BSE 核\\ 代码完成，自检未过
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \centering
+      {\color{accent}\Large 目标 3}\\[2mm]
+      \small 解本征方程\\ 未开始
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{课题组在做什么}
+  \begin{itemize}
+    \item 研究对象是单层 MoS$_2$ 这类二维半导体。
+    \item 二维体系里电子与空穴的库仑作用被增强，激子束缚能有 $0.2\sim1$~eV，
+          所以光学性质主要由激子决定。
+    \item 要算光学响应，单粒子能带必须先用 GW 修正，再加上电子-空穴相互作用（BSE）。
+    \item 完整的第一性原理 GW+BSE 在二维体系里收敛很慢，课题组走的是
+          “参数化模型 + 同一套多体方法”的路线。
+  \end{itemize}
+  \vspace{2mm}
+  \begin{center}
+    \small 我的工作就落在这条路线的第一步和第二步上。
+  \end{center}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{我的任务：开题时定的题目}
+  \begin{center}
+    \large “为 TMD 材料的三能带紧束缚模型引入电子-空穴对”
+  \end{center}
+  \vspace{4mm}
+  这句话拆开来是三件事：
+  \begin{enumerate}
+    \item 把三能带模型的 19 个参数重新拟合到 GW 准粒子能带（模型结构不动）；
+    \item 实现 Bethe--Salpeter 方程里的直接库仑核（论文式 (6)）；
+    \item 解本征方程得到激子能级，与 VASP 的 BSE 结果对照。
+  \end{enumerate}
+  \vspace{3mm}
+  \begin{block}{为什么要这三步}
+    \small 激子能量 $\approx$ 单粒子带隙 $-$ 束缚能：带隙来自第一步，束缚能来自第二步。
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{做了什么：时间线}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    阶段 & 内容\\
+    \midrule
+    前期 & 读论文、把三能带紧束缚模型跑起来（NN / NNN / TNN 三个版本）\\
+    目标 1 & 在 GW 能带路径上重新拟合 19 个参数，RMS 从 0.55~eV 降到 0.033~eV\\
+    & 发现并解决“排序本征值导致能带身份互换”的问题\\
+    & 把最小曲率拼接整理成独立可复用的库 \texttt{strap.c}\\
+    目标 2 & 实现式 (6) 的核矩阵：网格、本征矢、规范固定、交叠积分、屏蔽势、组装\\
+    & 写好自检：厄米性、归一化、相邻 $k$ 点交叠、$N_k$ 收敛\\
+    贯穿 & 全部代码自己写，不依赖 LAPACK/numpy；补上构建脚本、Makefile、交接文档\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{目标 1 的结果：拟合到 GW 能带}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item 19 个参数：2 个原位能、6 个 $t$、5 个 $r$、6 个 $u$。
+        \item 初值取文献参数整体平移 $-0.987$~eV。
+        \item 优化用逐参数扫描配步长减半，不依赖梯度，跑了 71 轮。
+        \item 均方根偏差 $0.5531 \to 0.0334$~eV。
+        \item 分带：价带 0.0356、导带1 0.0385、导带2 0.0242~eV。
+        \item $K$ 点带隙 2.6548~eV，GW 参考 2.6416~eV，差 13~meV。
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{fig_fit.png}\\
+      \scriptsize 灰点线为初值，橙线为 GW 参考，蓝虚线为拟合结果
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{中间卡住的地方：能带身份}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item 数据文件里每个 $k$ 点的能级都按能量排序输出。
+        \item 两条带一交叉，排序后的编号就互换了。
+        \item 结果是拟合时“模型第 2 条带”对到了不同的物理带，残差算出来是错的。
+        \item 解决：从各带分得最开的 $K$ 点出发，用前两点的位置外推预测下一列，
+              再在排列里挑一个最平滑的分配。
+        \item 粗糙度 $0.02694 \to 0.01544$。
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{reconnect.png}\\
+      \scriptsize 上图为拼接后的物理能带，下图为各 $k$ 点对应的原始编号
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{做法上的一个决定：把拼接做成独立库}
+  \begin{itemize}
+    \item 拼接本来只是主程序里 66 行的函数，后来被别的地方也要用。
+    \item 整理成 \texttt{strap.c}：读写、排序、找锚点、拼接、粗糙度，各一个接口，
+          不依赖本项目的其它头文件，可以整对拷走。
+    \item 四个调用点（主程序、拟合、残差、拼接工具）都用它。
+    \item 换掉旧实现时，我拿改前的产物逐字节比对，确认数值一点没变。
+  \end{itemize}
+  \vspace{2mm}
+  \begin{center}
+    \small 这件事花的时间不少，但后面每次改判据只用改一处。
+  \end{center}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{目标 2：BSE 的核矩阵}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item 核矩阵描述“一个电子-空穴对散射到另一个”的强度。
+        \item 由三样东西乘起来：屏蔽库仑势 $u(\kk-\kq)$、导带交叠、价带交叠。
+        \item 实现六步：解 $H(\kk)$ → 固定相位 → 算交叠积分 → 算屏蔽势 → 相乘 → 处理 $q=0$。
+        \item $N_k=24$ 时矩阵 $1152\times1152$。
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \small
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        自检项 & 结果 & 判据\\
+        \midrule
+        归一化 & $10^{-15}$ & $<10^{-12}$\\
+        厄米性 & $0$ & $<10^{-9}$\\
+        相邻 $k$ 交叠 & 0.99 & $>0.95$\\
+        & 0.21 & $>0.90$\\
+        规范固定 & 0.016 & $>0.10$\\
+        \bottomrule
+      \end{tabular}\\[2mm]
+      \scriptsize 后两项未通过
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \small 前两项通过说明组装本身没错；后两项说明相位与导带编号还没处理好。
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{现在的状态：完成了什么，没完成什么}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{已经做出来的}
+        \begin{itemize}
+          \item 三能带模型 + GW 重拟合，RMS 0.033~eV
+          \item 最小曲率拼接库，四个程序共用
+          \item 核矩阵的组装与自检程序
+          \item 构建流程与文档
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{还没做出来的}
+        \begin{itemize}
+          \item 相位固定的退化情形
+          \item 导带在网格上的配对
+          \item 解本征方程得激子能级
+          \item 振子强度与 $\sigma(\omega)$
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{4mm}
+  \begin{center}
+    \small 核矩阵的这两条问题不改变本征值，但会影响波函数与谱重，所以不能跳过。
+  \end{center}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{踩过的三个坑}
+  \begin{enumerate}
+    \item \textbf{单位换算}
+          \begin{itemize}
+            \small
+            \item 程序内部 $k$ 用 $1/a$ 单位，换成 \AA$^{-1}$ 要除以晶格常数。
+            \item 沿倒格矢铺网格，间距是 $|\mathbf b_1|/N_k$，我一开始写成了 $2\pi/(aN_k)$，差 15\%。
+          \end{itemize}
+    \item \textbf{内积用错了带指标}
+          \begin{itemize}
+            \small
+            \item 第一次跑核矩阵，厄米误差 66~meV；查出来是两个内积用了同一个带号。
+          \end{itemize}
+    \item \textbf{相位定不下来}
+          \begin{itemize}
+            \small
+            \item 三个轨道的基组下 $\sum_\alpha C$ 可能接近 0，辐角没意义，
+                  文献的做法不总成立，要改用相邻 $k$ 点之间的平行移动。
+          \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{我学到了什么}
+  \begin{itemize}
+    \item \textbf{C 语言与数值实现}：复数矩阵对角化、复数运算、内存与指针的细节。
+    \item \textbf{自检意识}：每个模块都要有可验证的判据（厄米、归一、正交、收敛），
+          不能只看“程序有没有报错”。
+    \item \textbf{区分两种“对”}：代码与公式一致是一回事，公式的近似是否成立是另一回事，
+          后者只能靠独立检验。
+    \item \textbf{误差要写下来}：13~meV、4.1~meV、15\% 这些偏差单项都不大，但会累积。
+    \item \textbf{工程习惯}：构建脚本、Makefile、交接文档；
+          改动后用产物比对验证，而不是靠印象。
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{在课题组里的感受}
+  \begin{itemize}
+    \item 每周组会：听师兄师姐讲文献和自己课题的进展，一开始大部分听不懂，
+          几次之后能跟上“他们为什么这么做、结果说明什么”。
+    \item 老师给的方向很具体：先把模型拟合好，再做核，最后解方程；
+          每一步都有明确的验收标准，不容易跑偏。
+    \item 最大的感受是：科研里“算出一个数”和“确认这个数是对的”花的时间差不多。
+    \item 遇到卡住的时候，把问题写成可验证的形式（例如“厄米误差应该是多少”），
+          比反复猜原因有效。
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{之后可以往哪走}
+  \begin{itemize}
+    \item \textbf{先完成当前任务}：修好相位固定与导带配对，解本征方程，和 VASP 的 BSE 结果对照。
+    \item \textbf{模型层面}：加 S 的 $p$ 轨道以描述高能结构；加入自旋混合；
+          推广到双层与异质结。
+    \item \textbf{方法层面}：有限动量激子、激子-声子耦合、光学响应，
+          以及用迭代方法代替完全对角化。
+    \item \textbf{和实验对接}：把 $r_0$、$\eps_d$ 当作拟合参数，与不同衬底上的测量比较。
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}[plain]
+  \centering
+  \vspace{20mm}
+  {\color{accent}\Huge\bfseries 谢谢}\\[6mm]
+  {\small 请老师和同学批评指正}
+\end{frame}
+
+\end{document}
