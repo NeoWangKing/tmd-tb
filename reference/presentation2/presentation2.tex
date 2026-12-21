@@ -42,7 +42,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{一句话说明我做了什么}
+\begin{frame}{工作概览}
   \centering
   \vspace{4mm}
   \begin{minipage}{0.86\textwidth}
@@ -73,7 +73,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{课题组在做什么}
+\begin{frame}{课题组的研究方向}
   \begin{itemize}
     \item 研究对象是单层 MoS$_2$ 这类二维半导体。
     \item 二维体系里电子与空穴的库仑作用被增强，激子束缚能有 $0.2\sim1$~eV，
@@ -89,7 +89,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{我的任务：开题时定的题目}
+\begin{frame}{开题时定的课题题目}
   \begin{center}
     \large “在过渡金属硫化物三能带紧束缚模型中引入激子效应”
   \end{center}
@@ -107,7 +107,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{做了什么：时间线}
+\begin{frame}{工作分几个阶段}
   \small
   \begin{tabular}{@{}ll@{}}
     \toprule
@@ -125,7 +125,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{目标 1 的结果：拟合到 GW 能带}
+\begin{frame}{把 19 个参数拟合到 GW 能带}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
       \begin{itemize}
@@ -146,7 +146,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{中间卡住的地方：能带身份}
+\begin{frame}{能带编号会互换}
   \begin{columns}[T]
     \begin{column}{0.50\textwidth}
       \begin{itemize}
@@ -167,7 +167,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{做法上的一个决定：把拼接做成独立库}
+\begin{frame}{把拼接整理成独立库}
   \begin{itemize}
     \item 拼接本来只是主程序里 66 行的函数，后来被别的地方也要用。
     \item 整理成 \texttt{strap.c}：读写、排序、找锚点、拼接、粗糙度，各一个接口，
@@ -182,7 +182,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{目标 2：BSE 的核矩阵}
+\begin{frame}{BSE 核矩阵的实现}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
       \begin{itemize}
@@ -214,7 +214,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{现在的状态：完成了什么，没完成什么}
+\begin{frame}{已完成与未完成的部分}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{block}{已经做出来的}
@@ -244,7 +244,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{踩过的三个坑}
+\begin{frame}{三个出错的地方}
   \begin{enumerate}
     \item \textbf{单位换算}
           \begin{itemize}
@@ -294,7 +294,7 @@
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{之后可以往哪走}
+\begin{frame}{后续可以扩展的方向}
   \begin{itemize}
     \item \textbf{先完成当前任务}：修好相位固定与导带配对，解本征方程，和 VASP 的 BSE 结果对照。
     \item \textbf{模型层面}：加 S 的 $p$ 轨道以描述高能结构；加入自旋混合；
